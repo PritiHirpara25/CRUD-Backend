@@ -31,7 +31,7 @@ async function register(req: Request, res: Response) {
 
     const token = jwt.sign({
         id: user._id
-    }, config.JWT_TOKEN,
+    }, config.JWT_SECRET,
         {
             expiresIn: "1d"
         })
@@ -47,4 +47,28 @@ async function register(req: Request, res: Response) {
 
 }
 
-export { register }
+async function getMe(req: Request, res: Response) {
+
+    const token = req.headers.authorization?.split(" ")[1];
+
+    if (!token) {
+        return res.status(401).json({
+            message: "token not found"
+        })
+    }
+
+    const decoded = jwt.verify(token, config.JWT_SECRET);
+
+    const user = await userModel.findById(decoded.id);
+
+    return res.status(200).json({
+        message: "user fetched successfully",
+        user: {
+            username: user?.username,
+            email: user?.email
+        }
+    })
+
+}
+
+export { register, getMe }
