@@ -19,7 +19,7 @@ const userSchema = new mongoose.Schema<IUser>({
     },
     password: {
         type: String,
-        require: [true, "Password id required"]
+        require: [true, "Password is required"]
     }
 })
 
