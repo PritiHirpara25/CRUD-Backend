@@ -11,9 +11,9 @@ const authRouter = Router();
 authRouter.post("/register", authController.register)
 
 /**
- * GET /api/auth/get-me
+ * POST /api/auth/login
  */
 
-authRouter.get("/get-me",authController.getMe);
+authRouter.post("/login",authController.login);
 
 export default authRouter;

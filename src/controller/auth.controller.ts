@@ -1,8 +1,8 @@
-import type { Request, Response } from "express";
-import userModel from "../models/user.model.js";
 import crypto from "crypto";
+import type { Request, Response } from "express";
 import jwt from 'jsonwebtoken';
 import config from "../config/config.js";
+import userModel from "../models/user.model.js";
 
 async function register(req: Request, res: Response) {
 
@@ -16,7 +16,7 @@ async function register(req: Request, res: Response) {
     })
 
     if (isAlreadyRegistered) {
-        res.status(409).json({
+        return res.status(409).json({
             message: "Username or email already exists"
         })
     }
@@ -27,7 +27,7 @@ async function register(req: Request, res: Response) {
         username,
         email,
         password: hashedPassword
-    })
+    });
 
     const token = jwt.sign({
         id: user._id
@@ -36,39 +36,60 @@ async function register(req: Request, res: Response) {
             expiresIn: "1d"
         })
 
+    res.cookie("token", token, {
+        httpOnly: true,
+        secure: false,
+        sameSite: "strict",
+        maxAge: 24 * 60 * 60 * 1000
+    });
+
     res.status(201).json({
         message: "User registered successfully!",
-        user: {
-            username: user.username,
-            email: user.email
-        },
-        token
+        user
     })
 
 }
 
-async function getMe(req: Request, res: Response) {
+async function login(req: Request, res: Response) {
 
-    const token = req.headers.authorization?.split(" ")[1];
+    const { identifier, password } = req.body;
 
-    if (!token) {
-        return res.status(401).json({
-            message: "token not found"
-        })
+    const user = await userModel.findOne({
+        $or: [
+            { username: identifier }, { email: identifier }
+        ]
+    });
+
+    if (!user) {
+        return res.status(401).json({ message: "Invalid credentials" })
     }
 
-    const decoded = jwt.verify(token, config.JWT_SECRET);
+    const hashedPassword = crypto.createHash("sha256").update(password).digest("hex");;
 
-    const user = await userModel.findById(decoded.id);
+    if (user.password !== hashedPassword) {
+        return res.status(401).json({ message: "Invalid credentials" })
+    }
 
-    return res.status(200).json({
-        message: "user fetched successfully",
+    const token = jwt.sign({
+        id: user._id
+    }, config.JWT_SECRET, { expiresIn: "1d" });
+
+    res.cookie("token", token, {
+        httpOnly: true,
+        secure: false,
+        sameSite: "strict",
+        maxAge: 24 * 60 * 60 * 1000
+    });
+
+    res.status(200).json({
+        message: "Login Successfully!",
         user: {
-            username: user?.username,
-            email: user?.email
+            id: user._id,
+            username: user.username,
+            email: user.email
         }
     })
-
 }
 
-export { register, getMe }
+export { login, register };
+
