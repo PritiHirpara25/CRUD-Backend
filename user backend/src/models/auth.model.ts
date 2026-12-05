@@ -1,12 +1,12 @@
 import mongoose, { Document } from "mongoose";
 
-interface IUser extends Document {
+interface IAuthUser extends Document {
     username: string;
     email: string;
     password: string;
 }
 
-const userSchema = new mongoose.Schema<IUser>({
+const authUserSchema = new mongoose.Schema<IAuthUser>({
     username: {
         type: String,
         required: [true, "Username is required"],
@@ -23,6 +23,6 @@ const userSchema = new mongoose.Schema<IUser>({
     }
 })
 
-const userModel = mongoose.model<IUser>("users", userSchema);
+const authUserModel = mongoose.model<IAuthUser>("authUsers", authUserSchema);
 
-export default userModel;
+export default authUserModel;

@@ -2,13 +2,13 @@ import crypto from "crypto";
 import type { Request, Response } from "express";
 import jwt from 'jsonwebtoken';
 import config from "../config/config.js";
-import userModel from "../models/user.model.js";
+import authUserModel from "../models/auth.model.js";
 
 async function register(req: Request, res: Response) {
 
     const { username, email, password } = req.body;
 
-    const isAlreadyRegistered = await userModel.findOne({
+    const isAlreadyRegistered = await authUserModel.findOne({
         $or: [
             { username },
             { email },
@@ -23,7 +23,7 @@ async function register(req: Request, res: Response) {
 
     const hashedPassword = crypto.createHash("sha256").update(password).digest("hex");
 
-    const user = await userModel.create({
+    const user = await authUserModel.create({
         username,
         email,
         password: hashedPassword
@@ -54,7 +54,7 @@ async function login(req: Request, res: Response) {
 
     const { identifier, password } = req.body;
 
-    const user = await userModel.findOne({
+    const user = await authUserModel.findOne({
         $or: [
             { username: identifier }, { email: identifier }
         ]

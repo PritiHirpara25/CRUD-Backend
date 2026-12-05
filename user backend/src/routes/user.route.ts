@@ -10,10 +10,10 @@ const userRouter = Router();
 userRouter.get("/users", userController.getAllUsers);
 
 /**
- * POST /api/users
+ * POST /api/user
  */
 
-userRouter.post("/users", userController.createUser);
+userRouter.post("/user", userController.createUser);
 
 /**
  * GET /api/users/:id
