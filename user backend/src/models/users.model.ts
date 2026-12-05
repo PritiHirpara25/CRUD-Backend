@@ -1,13 +1,13 @@
 import mongoose from "mongoose";
 
-interface IUser extends Document {
+interface IUser {
     name: string;
     email: string;
-    phone: string;
+    phone?: string | undefined;
     role: string
 };
 
-const userSchema = new mongoose.Schema({
+const userSchema = new mongoose.Schema<IUser>({
     name: {
         type: String,
         required: [true, "Name is required"],
@@ -22,10 +22,11 @@ const userSchema = new mongoose.Schema({
     },
     role: {
         type: String,
-        required: [true, "Name is required"]
+        required: [true, "Role is required"]
     },
 })
 
 const userModel = mongoose.model<IUser>("users", userSchema);
 
+export type { IUser };
 export default userModel;

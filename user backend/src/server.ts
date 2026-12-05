@@ -7,7 +7,7 @@ import app from './app.js';
 import config from './config/config.js';
 import connectDB from './config/database.js';
 
-const PORT = Number(config.PORT) || 8000;
+const PORT = config.PORT || 8000;
 
 
 async function startServer() {
