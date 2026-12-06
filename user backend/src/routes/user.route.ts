@@ -13,7 +13,7 @@ userRouter.get("/users", userController.getAllUsers);
  * POST /api/user
  */
 
-userRouter.post("/user", userController.createUser);
+userRouter.post("/users", userController.createUser);
 
 /**
  * GET /api/users/:id

@@ -4,11 +4,12 @@ import authRouter from './routes/auth.route.js';
 import cors from 'cors';
 import cookieParser from 'cookie-parser';
 import userRouter from './routes/user.route.js';
+import config from './config/config.js';
 
 const app = express();
 
 app.use(cors({
-    origin: "http://localhost:5173",
+    origin: config.CLIENT_URL,
     credentials: true
 }))
 
@@ -18,5 +19,11 @@ app.use(cookieParser());
 
 app.use("/api/auth", authRouter);
 app.use("/api", userRouter);
+
+app.use((_req, res) => {
+    res.status(404).json({
+        message: "Route not found"
+    });
+});
 
 export default app;

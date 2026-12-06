@@ -12,8 +12,9 @@ if (!process.env.JWT_SECRET) {
 
 const config = {
     MONGO_URI: process.env.MONGO_URI,
-    PORT: Number(process.env.PORT),
-    JWT_SECRET: process.env.JWT_SECRET
+    PORT: Number(process.env.PORT) || 8000,
+    JWT_SECRET: process.env.JWT_SECRET,
+    CLIENT_URL: process.env.CLIENT_URL || "http://localhost:5173"
 }
 
 export default config;

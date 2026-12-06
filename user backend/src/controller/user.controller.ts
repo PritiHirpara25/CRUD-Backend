@@ -1,5 +1,6 @@
 import type { Request, Response } from "express";
 import userModel, { type IUser } from "../models/users.model.js";
+import mongoose from "mongoose";
 
 function getErrorMessage(error: unknown) {
     return error instanceof Error ? error.message : "Internal server error";
@@ -23,18 +24,21 @@ async function createUser(req: Request<Record<string, string>, unknown, IUser>, 
     try {
         const { name, email, phone, role } = req.body;
 
-        const isAlreadyExists = await userModel.findOne({ name });
+        const existingUser = await userModel.findOne({ email });
 
-        if (isAlreadyExists) {
+        if (existingUser) {
             return res.status(409).json({
-                message: "Name is already exists"
+                message: "Email already exists"
             });
         }
 
-        await userModel.create({ name, email, phone, role });
+        const user = await userModel.create({ name, email, phone, role });
+
         return res.status(201).json({
-            message: "User created Successfully!"
+            message: "User created Successfully!",
+            user
         });
+
     } catch (error) {
         return res.status(500).json({
             message: getErrorMessage(error)
@@ -46,11 +50,71 @@ async function getUserById(_req: Request, _res: Response): Promise<void> {
 
 }
 
-async function updateUser(_req: Request, _res: Response): Promise<void> {
+async function updateUser(req: Request, res: Response) {
+
+    const id = req.params.id;
+
+    if (typeof id !== "string" || !mongoose.Types.ObjectId.isValid(id)) {
+        return res.status(400).json({
+            message: "Invalid id"
+        })
+    }
+
+    try {
+        const user = await userModel.findByIdAndUpdate(
+            id,
+            req.body,
+            { new: true, runValidators: true }
+        );
+
+        if (!user) {
+            return res.status(404).json({
+                message: "User not found"
+            })
+        }
+
+        return res.status(200).json({
+            message: "User updated successfully!",
+            user
+        });
+
+    } catch (error) {
+        return res.status(500).json({
+            message: getErrorMessage(error)
+        });
+    }
 
 }
 
-async function deleteUser(_req: Request, _res: Response): Promise<void> {
+async function deleteUser(req: Request, res: Response) {
+
+    const id = req.params.id;
+
+    if (typeof id !== "string" || !mongoose.Types.ObjectId.isValid(id)) {
+        return res.status(400).json({
+            message: "Invalid id"
+        })
+    }
+
+    try {
+
+        const user = await userModel.findByIdAndDelete(id);
+
+        if (!user) {
+            return res.status(404).json({
+                message: "User not found!"
+            })
+        }
+
+        return res.status(200).json({
+            message: "User deleted successfully!"
+        })
+
+    } catch (error) {
+        return res.status(500).json({
+            message: getErrorMessage(error)
+        })
+    }
 
 }
 
