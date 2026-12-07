@@ -6,13 +6,32 @@ function getErrorMessage(error: unknown) {
     return error instanceof Error ? error.message : "Internal server error";
 }
 
-async function getAllUsers(_req: Request, res: Response) {
+async function getAllUsers(req: Request, res: Response) {
     try {
-        const users = await userModel.find();
+
+        const { page = 1, limit = 2 } = req.query;
+
+        const options = {
+            page: Number(page),
+            limit: Number(limit)
+        }
+
+        const result = await userModel.paginate({}, options);
+
         return res.status(200).json({
             message: "User fetched successfully",
-            users
+            users: result.docs,
+            totalDocs: result.totalDocs,
+            limit: result.limit,
+            totalPages: result.totalPages,
+            currentPage: result.page,
+            counter: result.pagingCounter,
+            hasPrevPage: result.hasPrevPage,
+            hasNextPage: result.hasNextPage,
+            prevPage: result.prevPage,
+            nextPage: result.nextPage,
         });
+
     } catch (error) {
         return res.status(500).json({
             message: getErrorMessage(error)

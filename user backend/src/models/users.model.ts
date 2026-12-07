@@ -1,4 +1,5 @@
-import mongoose from "mongoose";
+import mongoose, { type PaginateModel } from "mongoose";
+import mongoosePaginate from 'mongoose-paginate-v2';
 
 interface IUser {
     name: string;
@@ -30,7 +31,9 @@ const userSchema = new mongoose.Schema<IUser>({
     },
 })
 
-const userModel = mongoose.model<IUser>("users", userSchema);
+userSchema.plugin(mongoosePaginate);
+
+const userModel = mongoose.model<IUser,PaginateModel<IUser>>("users", userSchema);
 
 export type { IUser };
 export default userModel;
