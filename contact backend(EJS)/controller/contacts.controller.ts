@@ -4,10 +4,30 @@ import contactModel from "../models/contacts.models.js";
 
 export async function getAllContacts(req: Request, res: Response) {
     try {
-        const contacts = await contactModel.find();
-        res.render("home", { contacts })
+
+        const { page = 1, limit = 4 } = req.query;
+
+        const options = {
+            page: Number(page),
+            limit: Number(limit)
+        }
+
+        const result = await contactModel.paginate({}, options);
+
+        res.render("home", {
+            totalDocs: result.totalDocs,
+            limit: result.limit,
+            totalPages: result.totalPages,
+            currentPage: result.page,
+            counter: result.pagingCounter,
+            hasPrevPage: result.hasPrevPage,
+            hasNextPage: result.hasNextPage,
+            prevPage: result.prevPage,
+            nextPage: result.nextPage,
+            contacts: result.docs
+        })
     } catch (error) {
-        res.render("500")
+        res.render("500", { message: error });
     }
 }
 

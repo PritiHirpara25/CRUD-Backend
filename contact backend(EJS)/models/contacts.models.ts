@@ -1,6 +1,15 @@
-import mongoose from "mongoose";
+import mongoose, { type PaginateModel } from "mongoose";
+import mongoosePaginate from 'mongoose-paginate-v2';
 
-const contactSchema = new mongoose.Schema({
+interface IContact {
+    first_name: string;
+    last_name: string;
+    email: string;
+    phone: string;
+    address: string;
+}
+
+const contactSchema = new mongoose.Schema<IContact>({
     first_name: {
         type: String
     },
@@ -18,6 +27,8 @@ const contactSchema = new mongoose.Schema({
     }
 });
 
-const contactModel = mongoose.model("Contact", contactSchema);
+contactSchema.plugin(mongoosePaginate);
+
+const contactModel = mongoose.model<IContact, PaginateModel<IContact>>("Contact", contactSchema);
 
 export default contactModel;
