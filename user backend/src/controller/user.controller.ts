@@ -9,28 +9,54 @@ function getErrorMessage(error: unknown) {
 async function getAllUsers(req: Request, res: Response) {
     try {
 
-        const { page = 1, limit = 2 } = req.query;
+        // const { page = 1, limit = 2 } = req.query;
 
-        const options = {
-            page: Number(page),
-            limit: Number(limit)
-        }
+        // const options = {
+        //     page: Number(page),
+        //     limit: Number(limit)
+        // }
 
-        const result = await userModel.paginate({}, options);
+        // const result = await userModel.paginate({}, options);
+
+        // return res.status(200).json({
+        //     message: "User fetched successfully",
+        //     users: result.docs,
+        //     totalDocs: result.totalDocs,
+        //     limit: result.limit,
+        //     totalPages: result.totalPages,
+        //     currentPage: result.page,
+        //     counter: result.pagingCounter,
+        //     hasPrevPage: result.hasPrevPage,
+        //     hasNextPage: result.hasNextPage,
+        //     prevPage: result.prevPage,
+        //     nextPage: result.nextPage,
+        // });
+
+        const page = Number(req.query.page) || 1;
+        const limit = Number(req.query.limit) || 3;
+
+        const skip = (page - 1) * limit;
+
+        const users = await userModel.find().skip(skip).limit(limit);
+
+        const totalDocs = await userModel.countDocuments();
+
+        const totalPages = Math.ceil(totalDocs / limit);
 
         return res.status(200).json({
             message: "User fetched successfully",
-            users: result.docs,
-            totalDocs: result.totalDocs,
-            limit: result.limit,
-            totalPages: result.totalPages,
-            currentPage: result.page,
-            counter: result.pagingCounter,
-            hasPrevPage: result.hasPrevPage,
-            hasNextPage: result.hasNextPage,
-            prevPage: result.prevPage,
-            nextPage: result.nextPage,
+            users,
+            totalDocs,
+            limit,
+            totalPages,
+            currentPage: page,
+            counter: skip + 1,
+            hasPrevPage: page > 1,
+            hasNextPage: page < totalPages,
+            prevPage: page > 1 ? page - 1 : null,
+            nextPage: page < totalPages ? page + 1 : null,
         });
+
 
     } catch (error) {
         return res.status(500).json({

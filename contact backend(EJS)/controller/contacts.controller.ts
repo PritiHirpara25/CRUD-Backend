@@ -5,26 +5,50 @@ import contactModel from "../models/contacts.models.js";
 export async function getAllContacts(req: Request, res: Response) {
     try {
 
-        const { page = 1, limit = 4 } = req.query;
+        // const { page = 1, limit = 4 } = req.query;
 
-        const options = {
-            page: Number(page),
-            limit: Number(limit)
-        }
+        // const options = {
+        //     page: Number(page),
+        //     limit: Number(limit)
+        // }
 
-        const result = await contactModel.paginate({}, options);
+        // const result = await contactModel.paginate({}, options);
+
+        // res.render("home", {
+        //     totalDocs: result.totalDocs,
+        //     limit: result.limit,
+        //     totalPages: result.totalPages,
+        //     currentPage: result.page,
+        //     counter: result.pagingCounter,
+        //     hasPrevPage: result.hasPrevPage,
+        //     hasNextPage: result.hasNextPage,
+        //     prevPage: result.prevPage,
+        //     nextPage: result.nextPage,
+        //     contacts: result.docs
+        // })
+
+        const page = Number(req.query.page) || 1;
+        const limit = Number(req.query.limit) || 3;
+
+        const skip = (page - 1) * limit;
+
+        const contacts = await contactModel.find().skip(skip).limit(limit);
+
+        const totalDocs = await contactModel.countDocuments();
+
+        const totalPages = Math.ceil(totalDocs / limit);
 
         res.render("home", {
-            totalDocs: result.totalDocs,
-            limit: result.limit,
-            totalPages: result.totalPages,
-            currentPage: result.page,
-            counter: result.pagingCounter,
-            hasPrevPage: result.hasPrevPage,
-            hasNextPage: result.hasNextPage,
-            prevPage: result.prevPage,
-            nextPage: result.nextPage,
-            contacts: result.docs
+            contacts,
+            totalDocs,
+            limit,
+            totalPages,
+            currentPage: page,
+            counter: skip + 1,
+            hasPrevPage: page > 1,
+            hasNextPage: page < totalPages,
+            prevPage: page > 1 ? page - 1 : null,
+            nextPage: page < totalPages ? page + 1 : null,
         })
     } catch (error) {
         res.render("500", { message: error });
@@ -53,7 +77,10 @@ export async function getContact(req: Request, res: Response) {
 }
 
 export function addContactPage(req: Request, res: Response) {
-    res.render('add-contact')
+    res.render('add-contact', {
+        errors: {},
+        data: {}
+    })
 }
 
 export async function createContact(req: Request, res: Response) {
@@ -80,7 +107,7 @@ export async function updateContactPage(req: Request, res: Response) {
             res.render('404', { message: "Contact not found" });
         }
 
-        res.render("update-contact", { contact })
+        res.render("update-contact", { contact,errors:{} })
     } catch (error) {
         res.render("500", { message: error });
     }
