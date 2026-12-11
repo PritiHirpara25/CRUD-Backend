@@ -9,7 +9,7 @@
             <div class="card-header card-title">
               <strong>Add New Contact</strong>
             </div>
-            <form action="/add-contact" method="POST">
+            <form action="/add-contact" method="POST" enctype="multipart/form-data">
               <div class="card-body">
                 <div class="row">
                   <div class="col-md-12">
@@ -80,6 +80,20 @@
                       <% if(errors.address){ %>
                         <p class="text-danger error-message">
                           <%= errors.address.msg %>
+                        </p>
+                        <% } %>
+                    </div>
+
+                    <div>
+                      <div class="form-group row">
+                        <label for="profileImg" class="col-md-3 col-form-label">Profile Photo</label>
+                        <div class="col-md-9">
+                          <input type="file" name="profileImg" id="profileImg" class="form-control">
+                        </div>
+                      </div>
+                      <% if(errors.profileImg){ %>
+                        <p class="text-danger error-message">
+                          <%= errors.profileImg.msg %>
                         </p>
                         <% } %>
                     </div>

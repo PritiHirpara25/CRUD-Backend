@@ -1,7 +1,8 @@
 import { Router } from "express";
 import * as contactController from "../controller/contacts.controller.js";
 import { registerValidation } from "../validators/contact.validator.js";
-import { validate } from "../middlewares/validate.js";
+import { validate } from "../middlewares/validation.middleware.js";
+import upload from "../config/multer.js";
 
 const contactRouter = Router();
 
@@ -11,7 +12,12 @@ contactRouter.get("/show-contact/:id", contactController.getContact)
 
 contactRouter.get("/add-contact", contactController.addContactPage)
 
-contactRouter.post("/add-contact", registerValidation, validate, contactController.createContact)
+contactRouter.post(
+    "/add-contact",
+    upload.single("profileImg"),
+    registerValidation,
+    validate,
+    contactController.createContact)
 
 contactRouter.get("/update-contact/:id", contactController.updateContactPage)
 

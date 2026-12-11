@@ -1,4 +1,4 @@
-import { type Request, type Response } from "express";
+import { type NextFunction, type Request, type Response } from "express";
 import mongoose from "mongoose";
 import contactModel from "../models/contacts.models.js";
 
@@ -83,14 +83,29 @@ export function addContactPage(req: Request, res: Response) {
     })
 }
 
-export async function createContact(req: Request, res: Response) {
+export async function createContact(req: Request, res: Response, next: NextFunction) {
 
     try {
         const data = req.body;
-        await contactModel.create(data);
+
+        if (!req.file) {
+            return res.status(400).render("add-contact", {
+                errors: {
+                    profileImg: { msg: "No file uploaded" }
+                },
+                data: req.body
+            });
+        }
+
+        const contactData = {
+            ...data,
+            profileImg: req.file.filename
+        }
+
+        await contactModel.create(contactData);
         res.redirect('/');
     } catch (error) {
-        res.render("500", { message: error })
+        next(error)
     }
 }
 
@@ -107,7 +122,7 @@ export async function updateContactPage(req: Request, res: Response) {
             res.render('404', { message: "Contact not found" });
         }
 
-        res.render("update-contact", { contact,errors:{} })
+        res.render("update-contact", { contact, errors: {} })
     } catch (error) {
         res.render("500", { message: error });
     }

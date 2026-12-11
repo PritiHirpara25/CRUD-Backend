@@ -7,6 +7,7 @@ interface IContact {
     email: string;
     phone: string;
     address: string;
+    profileImg: string
 }
 
 const contactSchema = new mongoose.Schema<IContact>({
@@ -23,6 +24,9 @@ const contactSchema = new mongoose.Schema<IContact>({
         type: String
     },
     address: {
+        type: String
+    },
+    profileImg: {
         type: String
     }
 });
