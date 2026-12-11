@@ -77,7 +77,19 @@ async function createUser(req: Request<Record<string, string>, unknown, IUser>, 
             });
         }
 
-        const user = await userModel.create({ name, email, phone, role });
+        if (!req.file) {
+            return res.status(400).json({
+                message: "No file uploaded"
+            })
+        }
+
+        const user = await userModel.create({
+            name,
+            email,
+            phone,
+            role,
+            profileImg: req.file?.filename
+        });
 
         return res.status(201).json({
             message: "User created Successfully!",
@@ -105,10 +117,17 @@ async function updateUser(req: Request, res: Response) {
         })
     }
 
+    const updatedData = {
+        ...req.body,
+        ...(req.file && {
+            prfileImg: req.file.filename
+        })
+    }
+
     try {
         const user = await userModel.findByIdAndUpdate(
             id,
-            req.body,
+            updatedData,
             { new: true, runValidators: true }
         );
 

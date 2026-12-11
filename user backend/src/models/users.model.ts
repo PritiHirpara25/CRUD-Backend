@@ -5,7 +5,8 @@ interface IUser {
     name: string;
     email: string;
     phone?: string | undefined;
-    role: string
+    role: string;
+    profileImg: string;
 };
 
 const userSchema = new mongoose.Schema<IUser>({
@@ -29,11 +30,15 @@ const userSchema = new mongoose.Schema<IUser>({
             message: "Invalid Role."
         }
     },
+    profileImg: {
+        type: String,
+        required: [true, "Profile Image is required"]
+    }
 })
 
 userSchema.plugin(mongoosePaginate);
 
-const userModel = mongoose.model<IUser,PaginateModel<IUser>>("users", userSchema);
+const userModel = mongoose.model<IUser, PaginateModel<IUser>>("users", userSchema);
 
 export type { IUser };
 export default userModel;

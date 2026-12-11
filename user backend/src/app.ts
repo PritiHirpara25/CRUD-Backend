@@ -5,6 +5,7 @@ import cors from 'cors';
 import cookieParser from 'cookie-parser';
 import userRouter from './routes/user.route.js';
 import config from './config/config.js';
+import { errorMiddlware } from './middleware/error.middleware.js';
 
 const app = express();
 
@@ -25,5 +26,7 @@ app.use((_req, res) => {
         message: "Route not found"
     });
 });
+
+app.use(errorMiddlware);
 
 export default app;
