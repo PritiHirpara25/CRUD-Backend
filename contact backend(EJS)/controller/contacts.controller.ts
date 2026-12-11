@@ -136,10 +136,23 @@ export async function updateContact(req: Request, res: Response) {
         return res.render('404', { message: "Invalid Id" });
     }
 
+    if (!req.file) {
+        return res.status(400).render("update-contact", {
+            errors: {
+                profileImg: { msg: "No file uploaded" }
+            },
+            contact: { _id: id, ...req.body }
+        });
+    }
+
     try {
-        const contact = await contactModel.findByIdAndUpdate(id, req.body);
+        const contactData = {
+            ...req.body,
+            profileImg: req.file.filename
+        };
+        const contact = await contactModel.findByIdAndUpdate(id, contactData);
         if (!contact) {
-            res.render('404', { message: "Contact not found" });
+            return res.render('404', { message: "Contact not found" });
         }
 
         res.redirect('/')

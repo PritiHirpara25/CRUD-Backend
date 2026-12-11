@@ -16,12 +16,17 @@ contactRouter.post(
     "/add-contact",
     upload.single("profileImg"),
     registerValidation,
-    validate,
+    validate("add-contact"),
     contactController.createContact)
 
 contactRouter.get("/update-contact/:id", contactController.updateContactPage)
 
-contactRouter.post("/update-contact/:id", registerValidation, validate, contactController.updateContact)
+contactRouter.post(
+    "/update-contact/:id",
+    upload.single("profileImg"),
+    registerValidation,
+    validate("update-contact"),
+    contactController.updateContact)
 
 contactRouter.get("/delete-contact/:id", contactController.deleteContact)
 
