@@ -11,6 +11,7 @@ export const userValidation = [
         .isEmail().withMessage("Please provide a valid email id")
         .normalizeEmail(),
     body('phone')
+        .optional({ checkFalsy: true })
         .isLength({ min: 10, max: 15 }).withMessage("Phone must be between 10 to 15 numbers")
         .isNumeric().withMessage("Phone must be numeric")
         .trim(),

@@ -3,6 +3,7 @@ import * as userController from '../controller/user.controller.js';
 import upload from "../config/multer.js";
 import { userValidation } from "../validators/user.validator.js";
 import { validate } from "../middleware/validation.middleware.js";
+import { uploadErrorMiddleware } from "../middleware/uploadError.middleware.js";
 
 const userRouter = Router();
 
@@ -19,6 +20,7 @@ userRouter.get("/users", userController.getAllUsers);
 userRouter.post(
     "/users",
     upload.single("profileImg"),
+    uploadErrorMiddleware,
     userValidation,
     validate,
     userController.createUser);
@@ -36,6 +38,7 @@ userRouter.get("/users/:id", userController.getUserById);
 userRouter.put(
     "/users/:id",
     upload.single("profileImg"),
+    uploadErrorMiddleware,
     userController.updateUser);
 
 /**
