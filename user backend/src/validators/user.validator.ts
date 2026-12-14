@@ -1,4 +1,5 @@
 import { body } from "express-validator";
+import userModel from "../models/users.model.js";
 
 export const userValidation = [
     body('name')
@@ -9,7 +10,16 @@ export const userValidation = [
     body('email')
         .notEmpty().withMessage("Email is required.")
         .isEmail().withMessage("Please provide a valid email id")
-        .normalizeEmail(),
+        .normalizeEmail()
+        .custom(async (email) => {
+            const existingUser = await userModel.findOne({ email });
+
+            if (existingUser) {
+                throw new Error("Email already exists");
+            }
+
+            return true;
+        }),
     body('phone')
         .optional({ checkFalsy: true })
         .isLength({ min: 10, max: 15 }).withMessage("Phone must be between 10 to 15 numbers")

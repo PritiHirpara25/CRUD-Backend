@@ -69,14 +69,6 @@ async function createUser(req: Request<Record<string, string>, unknown, IUser>, 
     try {
         const { name, email, phone, role } = req.body;
 
-        const existingUser = await userModel.findOne({ email });
-
-        if (existingUser) {
-            return res.status(409).json({
-                message: "Email already exists"
-            });
-        }
-
         if (!req.file) {
             return res.status(400).json({
                 message: "No file uploaded"
