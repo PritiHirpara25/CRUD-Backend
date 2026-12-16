@@ -16,4 +16,16 @@ authRouter.post("/register", authController.register)
 
 authRouter.post("/login",authController.login);
 
+/**
+ * POST /api/auth/me
+ */
+
+authRouter.get("/me",authController.getMe);
+
+/**
+ * POST /api/auth/logout
+ */
+
+authRouter.get("/logout",authController.logOut);
+
 export default authRouter;

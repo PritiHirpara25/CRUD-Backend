@@ -6,6 +6,7 @@ import cookieParser from 'cookie-parser';
 import userRouter from './routes/user.route.js';
 import config from './config/config.js';
 import { errorMiddleware } from './middleware/error.middleware.js';
+import session from 'express-session';
 
 const app = express();
 
@@ -17,6 +18,17 @@ app.use(cors({
 app.use(morgan("dev"));
 app.use(express.json());
 app.use(cookieParser());
+app.use(session({
+    secret: "784512",
+    resave: false,
+    saveUninitialized: false,
+    cookie: {
+        maxAge: 1000 * 60 * 60 * 24,
+        httpOnly:true,
+        sameSite:"lax",
+        secure:false
+    }
+}))
 
 app.use("/api/auth", authRouter);
 app.use("/api", userRouter);

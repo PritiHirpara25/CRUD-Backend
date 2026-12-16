@@ -1,10 +1,13 @@
 import { Router } from "express";
 import * as userController from '../controller/user.controller.js';
-import { userValidation } from "../validators/user.validator.js";
-import { validate } from "../middleware/validation.middleware.js";
+import isAuthenticated from "../middleware/auth.middleware.js";
 import { uploadErrorMiddleware } from "../middleware/uploadError.middleware.js";
+import { validate } from "../middleware/validation.middleware.js";
+import { userValidation } from "../validators/user.validator.js";
 
 const userRouter = Router();
+
+userRouter.use(isAuthenticated);
 
 /**
  * GET /api/users

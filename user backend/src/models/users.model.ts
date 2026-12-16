@@ -7,6 +7,7 @@ interface IUser {
     phone?: string | undefined;
     role: string;
     profileImg: string;
+    createdBy: mongoose.Types.ObjectId;
 };
 
 const userSchema = new mongoose.Schema<IUser>({
@@ -33,6 +34,11 @@ const userSchema = new mongoose.Schema<IUser>({
     profileImg: {
         type: String,
         required: [true, "Profile Image is required"]
+    },
+    createdBy: {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: "authUsers",
+        required: true
     }
 })
 
