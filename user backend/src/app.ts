@@ -1,12 +1,14 @@
-import express from 'express';
-import morgan from 'morgan';
-import authRouter from './routes/auth.route.js';
-import cors from 'cors';
 import cookieParser from 'cookie-parser';
-import userRouter from './routes/user.route.js';
-import config from './config/config.js';
-import { errorMiddleware } from './middleware/error.middleware.js';
+import cors from 'cors';
+import express from 'express';
 import session from 'express-session';
+import morgan from 'morgan';
+import config from './config/config.js';
+import { csrfSynchronisedProtection } from './config/csrf.js';
+import { errorMiddleware } from './middleware/error.middleware.js';
+import authRouter from './routes/auth.route.js';
+import csrfRouter from './routes/csrf.routes.js';
+import userRouter from './routes/user.route.js';
 
 const app = express();
 
@@ -24,12 +26,15 @@ app.use(session({
     saveUninitialized: false,
     cookie: {
         maxAge: 1000 * 60 * 60 * 24,
-        httpOnly:true,
-        sameSite:"lax",
-        secure:false
+        httpOnly: true,
+        sameSite: "lax",
+        secure: false
     }
 }))
 
+app.use(csrfSynchronisedProtection)
+
+app.use("/api", csrfRouter);
 app.use("/api/auth", authRouter);
 app.use("/api", userRouter);
 
