@@ -107,8 +107,26 @@ async function createUser(req: Request<Record<string, string>, unknown, IUser>, 
     }
 }
 
-async function getUserById(_req: Request, _res: Response): Promise<void> {
+async function getUserById(req: Request, res: Response) {
+    try {
+        const user = await userModel.findById(req.params.id);
 
+        if (!user) {
+            return res.status(404).json({
+                message: "User not found"
+            })
+        }
+
+        return res.status(200).json({
+            message: "User fetched sucessfully",
+            user
+        })
+
+    } catch (error) {
+        return res.status(500).json({
+            message: getErrorMessage(error)
+        });
+    }
 }
 
 async function updateUser(req: Request, res: Response) {
