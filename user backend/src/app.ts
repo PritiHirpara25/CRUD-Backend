@@ -3,6 +3,7 @@ import cors from 'cors';
 import express from 'express';
 import session from 'express-session';
 import morgan from 'morgan';
+import path from 'node:path';
 import config from './config/config.js';
 import { csrfSynchronisedProtection } from './config/csrf.js';
 import { errorMiddleware } from './middleware/error.middleware.js';
@@ -19,6 +20,7 @@ app.use(cors({
 
 app.use(morgan("dev"));
 app.use(express.json());
+app.use("/uploads", express.static(path.join(process.cwd(), "src/uploads")));
 app.use(cookieParser());
 app.use(session({
     secret: "784512",

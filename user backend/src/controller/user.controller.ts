@@ -2,6 +2,8 @@ import type { Request, Response } from "express";
 import userModel, { type IUser } from "../models/users.model.js";
 import mongoose from "mongoose";
 import getErrorMessage from "../utilities/common.js";
+import path from "node:path";
+import fs from 'fs/promises';
 
 async function getAllUsers(req: Request, res: Response) {
     try {
@@ -37,15 +39,21 @@ async function getAllUsers(req: Request, res: Response) {
 
         const page = Number(req.query.page) || 1;
         const limit = Number(req.query.limit) || 3;
-
         const skip = (page - 1) * limit;
+        const filter: mongoose.QueryFilter<IUser> = { createdBy: req.session.user.id }
 
-        const filter = { createdBy: req.session.user.id }
+        const search = req.query.search;
+
+        if (typeof search === "string" && search.trim() !== "") {
+            filter.name = {
+                $regex: search,
+                $options: "i"
+            }
+        }
 
         const users = await userModel.find(filter).skip(skip).limit(limit);
 
         const totalDocs = await userModel.countDocuments(filter);
-
         const totalPages = Math.ceil(totalDocs / limit);
 
         return res.status(200).json({
@@ -139,20 +147,54 @@ async function updateUser(req: Request, res: Response) {
         })
     }
 
-    const updatedData = {
-        ...req.body,
-        ...(req.file && {
-            prfileImg: req.file.filename
-        })
-    }
-
     if (!req.session.user) {
         return res.status(401).json({
             message: "Unauthorized"
         });
     }
 
+    const deleteImage = async (filename?: string) => {
+        if (!filename) return;
+
+        const filePath = path.join(
+            process.cwd(),
+            'src/uploads',
+            path.basename(filename)
+        );
+
+        try {
+            await fs.unlink(filePath)
+        } catch (error) {
+            console.log("Failed to delete profile image: ", error);
+        }
+
+    }
+
     try {
+
+        // Find user with ownership check
+        const existingUser = await userModel.findOne({
+            _id: id,
+            createdBy: req.session.user.id
+        });
+
+        // If user not found, delete newly uploaded image
+        if (!existingUser) {
+            await deleteImage(req.file?.filename)
+            return res.status(404).json({
+                message: "User not found"
+            })
+        }
+
+        // Prepare updated data
+        const updatedData = {
+            ...req.body,
+            ...(req.file && {
+                profileImg: req.file.filename
+            })
+        }
+
+        // Update user in database
         const user = await userModel.findOneAndUpdate(
             {
                 _id: id,
@@ -163,9 +205,16 @@ async function updateUser(req: Request, res: Response) {
         );
 
         if (!user) {
+            await deleteImage(req.file?.filename);
+
             return res.status(404).json({
                 message: "User not found"
-            })
+            });
+        }
+
+        // If new image uploaded, delete old image
+        if (req.file && existingUser.profileImg) {
+            await deleteImage(existingUser.profileImg);
         }
 
         return res.status(200).json({
@@ -174,6 +223,10 @@ async function updateUser(req: Request, res: Response) {
         });
 
     } catch (error) {
+
+        // If update fails, delete newly uploaded image
+        await deleteImage(req.file?.filename);
+
         return res.status(500).json({
             message: getErrorMessage(error)
         });
@@ -208,6 +261,16 @@ async function deleteUser(req: Request, res: Response) {
             return res.status(404).json({
                 message: "User not found!"
             })
+        }
+
+        if (user.profileImg) {
+            const filePath = path.join(process.cwd(), 'src/uploads', user.profileImg);
+
+            try {
+                await fs.unlink(filePath)
+            } catch (error) {
+                console.log("Failed to delete profile image: ", error);
+            }
         }
 
         return res.status(200).json({

@@ -3,7 +3,7 @@ import * as userController from '../controller/user.controller.js';
 import isAuthenticated from "../middleware/auth.middleware.js";
 import { uploadErrorMiddleware } from "../middleware/uploadError.middleware.js";
 import { validate } from "../middleware/validation.middleware.js";
-import { userValidation } from "../validators/user.validator.js";
+import { createUserValidation, updateUserValidation } from "../validators/user.validator.js";
 
 const userRouter = Router();
 
@@ -22,7 +22,7 @@ userRouter.get("/users", userController.getAllUsers);
 userRouter.post(
     "/users",
     uploadErrorMiddleware,
-    userValidation,
+    createUserValidation,
     validate,
     userController.createUser);
 
@@ -39,7 +39,7 @@ userRouter.get("/users/:id", userController.getUserById);
 userRouter.put(
     "/users/:id",
     uploadErrorMiddleware,
-    userValidation,
+    updateUserValidation,
     validate,
     userController.updateUser);
 
