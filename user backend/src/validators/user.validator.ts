@@ -15,7 +15,7 @@ const commonUserValidation = [
             const existingUser = await userModel.findOne({
                 email,
                 _id: { $ne: req?.params?.id },
-                createdBy: req.session.user.id
+                createdBy: req.user?.id
             });
 
             if (existingUser) {

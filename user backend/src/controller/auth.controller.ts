@@ -1,163 +1,135 @@
 import bcrypt from "bcryptjs";
 import type { Request, Response } from "express";
-import authUserModel from "../models/auth.model.js";
-import getErrorMessage from "../utilities/common.js";
+import jwt from "jsonwebtoken";
+import config from "../config/config.js";
+import AuthUser from "../models/auth.model.js";
 
 export async function register(req: Request, res: Response) {
-
     try {
+
         const { username, email, password } = req.body;
 
-        const isAlreadyRegistered = await authUserModel.findOne({
-            $or: [
-                { username },
-                { email },
-            ]
+        // Check existing user
+        const existingUser = await AuthUser.findOne({
+            $or: [{ username }, { email }]
         })
 
-        if (isAlreadyRegistered) {
-            return res.status(409).json({
-                message: "Username or email already exists"
-            })
+        if (existingUser) {
+            return res.status(409).json({ message: "Username or Email already exists" })
         }
 
+        // Hash password
         const hashedPassword = await bcrypt.hash(password, 10);
 
-        const user = await authUserModel.create({
+        // Create user
+        const savedUser = new AuthUser({
             username,
             email,
             password: hashedPassword
-        });
+        })
 
-        req.session.regenerate((err) => {
-            if (err) {
-                return res.status(500).json({
-                    message: "Session creation failed"
-                })
-            }
+        const user = await savedUser.save();
 
-            req.session.user = {
-                id: user._id.toString(),
+        return res.status(201).json({
+            message: "User created Successfully",
+            user: {
+                _id: user._id,
                 username: user.username,
                 email: user.email
             }
-
-            req.session.save((err) => {
-                if (err) {
-                    return res.status(500).json({
-                        message: "Session saving failed"
-                    })
-                }
-
-                return res.status(200).json({
-                    message: "User registered successfully!"
-                })
-            })
         })
 
-    } catch (error) {
+    } catch (error: any) {
+        console.error("Register Error:", error);
         return res.status(500).json({
-            message: getErrorMessage(error)
-        });
+            message: error.message
+        })
     }
-
 }
 
 export async function login(req: Request, res: Response) {
-
     try {
 
         const { identifier, password } = req.body;
 
-        const user = await authUserModel.findOne({
+        const user = await AuthUser.findOne({
             $or: [
-                { username: identifier }, { email: identifier }
+                { username: identifier },
+                { email: identifier }
             ]
         });
 
         if (!user) {
-            return res.status(401).json({ message: "User not found" });
+            return res.status(401).json({
+                message: "User not found"
+            })
         }
 
-        const validPassword = await bcrypt.compare(password, user.password);
-        if (!validPassword) {
-            return res.status(401).json({ message: "Invalid password" });
+        const isMatch = await bcrypt.compare(password, user.password);
+        if (!isMatch) {
+            return res.status(401).json({
+                message: "Invalid credentials"
+            })
         }
 
-        req.session.regenerate((err) => {
-            if (err) {
-                return res.status(500).json({
-                    message: "Session creation failed"
-                })
-            }
+        const token = jwt.sign(
+            { userId: user._id },
+            config.JWT_SECRET,
+            { expiresIn: "1d" }
+        )
 
-            req.session.user = {
-                id: user._id.toString(),
+        return res.status(200).json({
+            message: "User Login sucessfully ",
+            token,
+            user: {
+                _id: user._id,
                 username: user.username,
                 email: user.email
             }
-
-            req.session.save((err) => {
-                if (err) {
-                    return res.status(500).json({
-                        message: "Session saving failed"
-                    })
-                }
-
-                return res.status(200).json({
-                    message: "Login Successfully!"
-                })
-            })
         })
 
-    } catch (error) {
+    } catch (error: any) {
+        console.error("Login Error:", error);
         return res.status(500).json({
-            message: getErrorMessage(error)
-        });
+            message: error.message
+        })
     }
 }
 
 export async function getMe(req: Request, res: Response) {
     try {
-
-        if (!req.session.user) {
+        if (!req.user) {
             return res.status(401).json({
                 message: "Unauthorized"
-            })
+            });
+        }
+
+        const user = await AuthUser.findById(req.user.id).select("-password");
+
+        if (!user) {
+            return res.status(401).json({
+                message: "Unauthorized"
+            });
         }
 
         return res.status(200).json({
-            user: req.session.user
-        })
-
-    } catch (error) {
-        return res.status(500).json({
-            message: getErrorMessage(error)
-        });
-    }
-}
-
-export async function logOut(req: Request, res: Response) {
-    try {
-
-        req.session.destroy((err) => {
-            if(err){
-                return res.status(500).json({
-                    message:"Logout failed"
-                })
+            user: {
+                _id: user._id,
+                username: user.username,
+                email: user.email
             }
+        });
 
-            res.clearCookie("connect.sid");
-
-            return res.status(200).json({
-                message: "Logout successfuly!"
-            })
-        })
-
-    } catch (error) {
+    } catch (error: any) {
+        console.error("GetMe Error:", error);
         return res.status(500).json({
-            message: getErrorMessage(error)
+            message: error.message
         });
     }
 }
 
+export async function logOut(_req: Request, res: Response) {
+    return res.status(200).json({
+        message: "Logout successfully!"
+    });
+}

@@ -31,7 +31,7 @@ async function getAllUsers(req: Request, res: Response) {
         //     nextPage: result.nextPage,
         // });
 
-        if (!req.session.user) {
+        if (!req.user) {
             return res.status(401).json({
                 message: "Unauthorized"
             });
@@ -40,8 +40,7 @@ async function getAllUsers(req: Request, res: Response) {
         const page = Number(req.query.page) || 1;
         const limit = Number(req.query.limit) || 3;
         const skip = (page - 1) * limit;
-        const filter: mongoose.QueryFilter<IUser> = { createdBy: req.session.user.id }
-
+        const filter: mongoose.QueryFilter<IUser> = { createdBy: req.user.id }
         const search = req.query.search;
 
         if (typeof search === "string" && search.trim() !== "") {
@@ -88,7 +87,7 @@ async function createUser(req: Request<Record<string, string>, unknown, IUser>, 
             })
         }
 
-        if (!req.session.user) {
+        if (!req.user) {
             return res.status(401).json({
                 message: "Unauthorized"
             });
@@ -100,7 +99,7 @@ async function createUser(req: Request<Record<string, string>, unknown, IUser>, 
             phone,
             role,
             profileImg: req.file?.filename,
-            createdBy: req.session.user.id
+            createdBy: req.user.id
         });
 
         return res.status(201).json({
@@ -147,7 +146,7 @@ async function updateUser(req: Request, res: Response) {
         })
     }
 
-    if (!req.session.user) {
+    if (!req.user) {
         return res.status(401).json({
             message: "Unauthorized"
         });
@@ -175,7 +174,7 @@ async function updateUser(req: Request, res: Response) {
         // Find user with ownership check
         const existingUser = await userModel.findOne({
             _id: id,
-            createdBy: req.session.user.id
+            createdBy: req.user.id
         });
 
         // If user not found, delete newly uploaded image
@@ -198,7 +197,7 @@ async function updateUser(req: Request, res: Response) {
         const user = await userModel.findOneAndUpdate(
             {
                 _id: id,
-                createdBy: req.session.user.id
+                createdBy: req.user.id
             },
             updatedData,
             { new: true, runValidators: true }
@@ -244,7 +243,7 @@ async function deleteUser(req: Request, res: Response) {
         })
     }
 
-    if (!req.session.user) {
+    if (!req.user) {
         return res.status(401).json({
             message: "Unauthorized"
         });
@@ -254,7 +253,7 @@ async function deleteUser(req: Request, res: Response) {
 
         const user = await userModel.findOneAndDelete({
             _id: id,
-            createdBy: req.session.user.id
+            createdBy: req.user.id
         });
 
         if (!user) {

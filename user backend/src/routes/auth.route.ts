@@ -1,5 +1,6 @@
 import { Router } from "express";
 import * as authController from '../controller/auth.controller.js';
+import isAuthenticated from "../middleware/auth.middleware.js";
 
 const authRouter = Router();
 
@@ -17,13 +18,13 @@ authRouter.post("/register", authController.register)
 authRouter.post("/login",authController.login);
 
 /**
- * POST /api/auth/me
+ * GET /api/auth/me
  */
 
-authRouter.get("/me",authController.getMe);
+authRouter.get("/me", isAuthenticated, authController.getMe);
 
 /**
- * POST /api/auth/logout
+ * GET /api/auth/logout
  */
 
 authRouter.get("/logout",authController.logOut);
