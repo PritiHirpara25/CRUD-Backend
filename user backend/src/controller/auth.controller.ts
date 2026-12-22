@@ -3,6 +3,7 @@ import type { Request, Response } from "express";
 import jwt from "jsonwebtoken";
 import config from "../config/config.js";
 import AuthUser from "../models/auth.model.js";
+import { sendEmail } from "../services/email.service.js";
 
 export async function register(req: Request, res: Response) {
     try {
@@ -77,6 +78,12 @@ export async function login(req: Request, res: Response) {
             config.JWT_SECRET,
             { expiresIn: "1d" }
         )
+
+        try {
+            await sendEmail(user.email, user.username);
+        } catch (error) {
+            console.log("Login email error: ", error);
+        }
 
         return res.status(200).json({
             message: "User Login sucessfully ",

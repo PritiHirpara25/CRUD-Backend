@@ -14,7 +14,9 @@ const config = {
     MONGO_URI: process.env.MONGO_URI,
     PORT: Number(process.env.PORT) || 8000,
     JWT_SECRET: process.env.JWT_SECRET,
-    CLIENT_URL: process.env.CLIENT_URL || "http://localhost:5173"
+    CLIENT_URL: process.env.CLIENT_URL || "http://localhost:5173",
+    SMTP_USER:process.env.SMTP_USER,
+    SMTP_PASS:process.env.SMTP_PASS
 }
 
 export default config;
