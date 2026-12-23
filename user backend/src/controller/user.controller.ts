@@ -4,6 +4,7 @@ import mongoose from "mongoose";
 import getErrorMessage from "../utilities/common.js";
 import path from "node:path";
 import fs from 'fs/promises';
+import { sendSMS } from "../services/sms.service.js";
 
 async function getAllUsers(req: Request, res: Response) {
     try {
@@ -101,6 +102,10 @@ async function createUser(req: Request<Record<string, string>, unknown, IUser>, 
             profileImg: req.file?.filename,
             createdBy: req.user.id
         });
+
+        const smsMessage = `Hello, ${name} your account has been created in Priti hirpara workspace`
+
+        await sendSMS(user.phone!, smsMessage);
 
         return res.status(201).json({
             message: "User created Successfully!",
