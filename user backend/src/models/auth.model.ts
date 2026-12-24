@@ -1,25 +1,34 @@
 import mongoose, { Document } from "mongoose";
 
 interface IAuthUser extends Document {
-    username: string;
+    username?: string;
     email: string;
-    password: string;
+    password?: string;
+    googleId?: string;
+    profileImage?: string
 }
 
 const authUserSchema = new mongoose.Schema<IAuthUser>({
     username: {
         type: String,
-        required: [true, "Username is required"],
-        unique: [true, "Username is unique"]
+        unique: true,
+        sparse: true
     },
     email: {
         type: String,
         required: [true, "Email is required"],
-        unique: [true, "Email is unique"]
+        unique: true
     },
     password: {
+        type: String
+    },
+    googleId: {
         type: String,
-        require: [true, "Password is required"]
+        unique: true,
+        sparse: true
+    },
+    profileImage: {
+        type: String
     }
 })
 
